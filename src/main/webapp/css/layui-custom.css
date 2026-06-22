@@ -1,0 +1,259 @@
+/* webapp/css/layui-custom.css */
+/* 覆盖和增强layui默认样式 */
+
+/* 按钮样式增强 */
+.layui-btn {
+    border-radius: 4px;
+    transition: all 0.3s;
+}
+
+.layui-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.layui-btn-primary {
+    background: linear-gradient(135deg, #1E9FFF 0%, #0984e3 100%);
+    border: none;
+}
+
+.layui-btn-normal {
+    background: linear-gradient(135deg, #009688 0%, #00796b 100%);
+    border: none;
+}
+
+.layui-btn-warm {
+    background: linear-gradient(135deg, #FFB800 0%, #FFA000 100%);
+    border: none;
+}
+
+.layui-btn-danger {
+    background: linear-gradient(135deg, #FF5722 0%, #d84315 100%);
+    border: none;
+}
+
+/* 表单样式增强 */
+.layui-form-label {
+    font-weight: 500;
+    color: #333;
+}
+
+.layui-input,
+.layui-select,
+.layui-textarea {
+    border-radius: 4px;
+    border: 1px solid #dcdfe6;
+    transition: all 0.3s;
+}
+
+.layui-input:focus,
+.layui-select:focus,
+.layui-textarea:focus {
+    border-color: #1E9FFF;
+    box-shadow: 0 0 0 3px rgba(30, 159, 255, 0.1);
+}
+
+/* 导航菜单样式增强 */
+.layui-nav {
+    border-radius: 4px;
+}
+
+.layui-nav-item {
+    transition: all 0.3s;
+}
+
+.layui-nav-item:hover {
+    background-color: rgba(30, 159, 255, 0.1);
+}
+
+.layui-nav-itemed > a,
+.layui-nav-tree .layui-nav-child a:hover,
+.layui-nav-tree .layui-nav-child dd.layui-this a {
+    background-color: rgba(30, 159, 255, 0.15);
+    color: #1E9FFF;
+}
+
+/* 卡片样式增强 */
+.layui-card {
+    border-radius: 8px;
+    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+    border: 1px solid #e4e7ed;
+    transition: all 0.3s;
+}
+
+.layui-card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    transform: translateY(-2px);
+}
+
+.layui-card-header {
+    border-bottom: 1px solid #e4e7ed;
+    font-weight: 600;
+    color: #303133;
+    border-radius: 8px 8px 0 0;
+}
+
+/* 表格样式增强 */
+.layui-table {
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.layui-table thead tr {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.layui-table th {
+    font-weight: 600;
+    color: #333;
+}
+
+.layui-table tbody tr:hover {
+    background-color: rgba(30, 159, 255, 0.05);
+}
+
+/* 标签样式增强 */
+.layui-badge {
+    border-radius: 10px;
+    padding: 0 8px;
+    font-weight: 500;
+}
+
+.layui-badge-dot {
+    width: 8px;
+    height: 8px;
+}
+
+/* 进度条样式增强 */
+.layui-progress {
+    border-radius: 10px;
+    height: 8px;
+}
+
+.layui-progress-bar {
+    border-radius: 10px;
+}
+
+/* 分页样式增强 */
+.layui-laypage a,
+.layui-laypage span {
+    border-radius: 4px;
+    transition: all 0.3s;
+}
+
+.layui-laypage a:hover {
+    background-color: #1E9FFF;
+    color: white;
+}
+
+.layui-laypage .layui-laypage-curr .layui-laypage-em {
+    background: linear-gradient(135deg, #1E9FFF 0%, #0984e3 100%);
+    border-radius: 4px;
+}
+
+/* 时间线样式增强 */
+.layui-timeline-item:before {
+    background-color: #1E9FFF;
+}
+
+.layui-timeline-axis {
+    color: #1E9FFF;
+    background-color: white;
+    box-shadow: 0 0 0 3px white;
+}
+
+/* 步骤条样式增强 */
+.layui-step-btn {
+    border-radius: 4px;
+}
+
+.layui-step-bar {
+    background-color: #e4e7ed;
+}
+
+.layui-step-active .layui-step-bar {
+    background-color: #1E9FFF;
+}
+
+.layui-step-active .layui-step-text {
+    color: #1E9FFF;
+    font-weight: 600;
+}
+
+/* 徽章样式增强 */
+.layui-badge {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(30, 159, 255, 0.4);
+    }
+    70% {
+        box-shadow: 0 0 0 6px rgba(30, 159, 255, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(30, 159, 255, 0);
+    }
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    .layui-form-item .layui-form-label {
+        text-align: left;
+    }
+
+    .layui-table {
+        font-size: 14px;
+    }
+
+    .layui-card {
+        margin-bottom: 15px;
+    }
+}
+
+/* 自定义动画 */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.layui-anim-up {
+    animation: fadeInUp 0.5s ease;
+}
+
+/* 图标样式增强 */
+.layui-icon {
+    vertical-align: middle;
+}
+
+.layui-icon-large {
+    font-size: 24px;
+}
+
+.layui-icon-xlarge {
+    font-size: 32px;
+}
+
+.layui-icon-xxlarge {
+    font-size: 48px;
+}
+
+/* 阴影效果 */
+.layui-shadow {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.layui-shadow-lg {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.layui-shadow-xl {
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2);
+}

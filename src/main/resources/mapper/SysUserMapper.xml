@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.travel.mapper.SysUserMapper">
+
+    <resultMap id="BaseResultMap" type="com.travel.entity.SysUser">
+        <id column="user_id" property="userId" jdbcType="INTEGER"/>
+        <result column="username" property="username" jdbcType="VARCHAR"/>
+        <result column="password" property="password" jdbcType="VARCHAR"/>
+        <result column="real_name" property="realName" jdbcType="VARCHAR"/>
+        <result column="phone" property="phone" jdbcType="VARCHAR"/>
+        <result column="user_role" property="userRole" jdbcType="TINYINT"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <select id="queryUserInfoByNameAndPassword" resultMap="BaseResultMap">
+        SELECT user_id, username, password, real_name, phone, user_role, create_time, update_time
+        FROM sys_user
+        WHERE username = #{username,jdbcType=VARCHAR}
+          AND password = #{password,jdbcType=VARCHAR}
+    </select>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        SELECT user_id, username, password, real_name, phone, user_role, create_time, update_time
+        FROM sys_user
+        WHERE user_id = #{userId,jdbcType=INTEGER}
+    </select>
+
+    <insert id="insert" parameterType="com.travel.entity.SysUser">
+        INSERT INTO sys_user (username, password, real_name, phone, user_role, create_time, update_time)
+        VALUES (#{username,jdbcType=VARCHAR}, #{password,jdbcType=VARCHAR}, #{realName,jdbcType=VARCHAR},
+                #{phone,jdbcType=VARCHAR}, #{userRole,jdbcType=TINYINT}, NOW(), NOW())
+    </insert>
+
+    <update id="updateByPrimaryKeySelective" parameterType="com.travel.entity.SysUser">
+        UPDATE sys_user
+        <set>
+            <if test="username != null">username = #{username,jdbcType=VARCHAR},</if>
+            <if test="password != null">password = #{password,jdbcType=VARCHAR},</if>
+            <if test="realName != null">real_name = #{realName,jdbcType=VARCHAR},</if>
+            <if test="phone != null">phone = #{phone,jdbcType=VARCHAR},</if>
+            <if test="userRole != null">user_role = #{userRole,jdbcType=TINYINT},</if>
+            update_time = NOW()
+        </set>
+        WHERE user_id = #{userId,jdbcType=INTEGER}
+    </update>
+
+    <select id="countUsers" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM sys_user
+    </select>
+
+    <select id="queryUsers" resultMap="BaseResultMap">
+        SELECT user_id, username, password, real_name, phone, user_role, create_time, update_time
+        FROM sys_user
+        <where>
+            <if test="username != null and username != ''">
+                AND username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="userRole != null">
+                AND user_role = #{userRole}
+            </if>
+        </where>
+        ORDER BY user_id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countUsersByCondition" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM sys_user
+        <where>
+            <if test="username != null and username != ''">
+                AND username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="userRole != null">
+                AND user_role = #{userRole}
+            </if>
+        </where>
+    </select>
+
+    <select id="queryByUsername" resultMap="BaseResultMap">
+        SELECT user_id, username, password, real_name, phone, user_role, create_time, update_time
+        FROM sys_user
+        WHERE username = #{username}
+        LIMIT 1
+    </select>
+
+    <insert id="insertUser" parameterType="com.travel.entity.SysUser">
+        INSERT INTO sys_user (username, password, real_name, phone, user_role, create_time, update_time)
+        VALUES (#{username}, #{password}, #{realName}, #{phone}, #{userRole}, NOW(), NOW())
+    </insert>
+
+    <delete id="deleteByUserId">
+        DELETE FROM sys_user WHERE user_id = #{userId}
+    </delete>
+
+    <update id="updatePassword">
+        UPDATE sys_user
+        SET password = #{password}, update_time = NOW()
+        WHERE user_id = #{userId}
+    </update>
+
+</mapper>

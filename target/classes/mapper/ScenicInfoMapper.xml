@@ -1,0 +1,208 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.travel.mapper.ScenicInfoMapper">
+
+    <resultMap id="BaseResultMap" type="com.travel.entity.ScenicInfo">
+        <id column="scenic_id" property="scenicId"/>
+        <result column="scenic_name" property="scenicName"/>
+        <result column="type_id" property="typeId"/>
+        <result column="address" property="address"/>
+        <result column="opening_hours" property="openingHours"/>
+        <result column="ticket_price" property="ticketPrice"/>
+        <result column="scenic_desc" property="scenicDesc"/>
+        <result column="audio_url" property="audioUrl"/>
+        <result column="scenic_img" property="scenicImg"/>
+        <result column="nav_url" property="navUrl"/>
+        <result column="click_count" property="clickCount"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <resultMap id="ScenicInfoWithType" type="com.travel.entity.ScenicInfo" extends="BaseResultMap">
+        <result column="type_name" property="typeName"/>
+        <result column="recommend_route_desc" property="recommendRouteDesc"/>
+        <result column="recommend_start_point" property="recommendStartPoint"/>
+        <result column="recommend_end_point" property="recommendEndPoint"/>
+    </resultMap>
+
+    <resultMap id="ScenicTypeMap" type="com.travel.entity.ScenicType">
+        <id column="type_id" property="typeId"/>
+        <result column="type_name" property="typeName"/>
+        <result column="type_desc" property="typeDesc"/>
+    </resultMap>
+
+    <select id="queryAllNormalScenic" resultMap="ScenicInfoWithType">
+        SELECT s.*, t.type_name,
+               (
+                   SELECT GROUP_CONCAT(CONCAT(r.route_name, '：', r.route_desc) SEPARATOR ' | ')
+                   FROM route_scenic_rel rel
+                   JOIN route_recommend r ON rel.route_id = r.route_id
+                   WHERE rel.scenic_id = s.scenic_id
+                     AND r.status = 1
+               ) AS recommend_route_desc,
+               (
+                   SELECT r.start_point
+                   FROM route_scenic_rel rel
+                   JOIN route_recommend r ON rel.route_id = r.route_id
+                   WHERE rel.scenic_id = s.scenic_id
+                     AND r.status = 1
+                   ORDER BY r.route_type ASC, rel.scenic_order ASC, r.route_id ASC
+                   LIMIT 1
+               ) AS recommend_start_point,
+               (
+                   SELECT r.end_point
+                   FROM route_scenic_rel rel
+                   JOIN route_recommend r ON rel.route_id = r.route_id
+                   WHERE rel.scenic_id = s.scenic_id
+                     AND r.status = 1
+                   ORDER BY r.route_type ASC, rel.scenic_order ASC, r.route_id ASC
+                   LIMIT 1
+               ) AS recommend_end_point
+        FROM scenic_info s
+        LEFT JOIN scenic_type t ON s.type_id = t.type_id
+        WHERE s.status = 1
+        ORDER BY s.scenic_id DESC
+    </select>
+
+    <update id="incrementClickCount">
+        UPDATE scenic_info SET click_count = click_count + 1 WHERE scenic_id = #{scenicId}
+    </update>
+
+    <select id="queryScenicByPage" resultMap="ScenicInfoWithType">
+        SELECT s.*, t.type_name,
+               (
+                   SELECT GROUP_CONCAT(CONCAT(r.route_name, '：', r.route_desc) SEPARATOR ' | ')
+                   FROM route_scenic_rel rel
+                   JOIN route_recommend r ON rel.route_id = r.route_id
+                   WHERE rel.scenic_id = s.scenic_id
+                     AND r.status = 1
+               ) AS recommend_route_desc,
+               (
+                   SELECT r.start_point
+                   FROM route_scenic_rel rel
+                   JOIN route_recommend r ON rel.route_id = r.route_id
+                   WHERE rel.scenic_id = s.scenic_id
+                     AND r.status = 1
+                   ORDER BY r.route_type ASC, rel.scenic_order ASC, r.route_id ASC
+                   LIMIT 1
+               ) AS recommend_start_point,
+               (
+                   SELECT r.end_point
+                   FROM route_scenic_rel rel
+                   JOIN route_recommend r ON rel.route_id = r.route_id
+                   WHERE rel.scenic_id = s.scenic_id
+                     AND r.status = 1
+                   ORDER BY r.route_type ASC, rel.scenic_order ASC, r.route_id ASC
+                   LIMIT 1
+               ) AS recommend_end_point
+        FROM scenic_info s
+        LEFT JOIN scenic_type t ON s.type_id = t.type_id
+        <where>
+            <if test="scenicName != null and scenicName != ''">
+                AND s.scenic_name LIKE CONCAT('%', #{scenicName}, '%')
+            </if>
+            <if test="typeId != null">
+                AND s.type_id = #{typeId}
+            </if>
+        </where>
+        ORDER BY s.scenic_id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countScenic" resultType="int">
+        SELECT COUNT(*) FROM scenic_info
+        <where>
+            <if test="scenicName != null and scenicName != ''">
+                AND scenic_name LIKE CONCAT('%', #{scenicName}, '%')
+            </if>
+            <if test="typeId != null">
+                AND type_id = #{typeId}
+            </if>
+        </where>
+    </select>
+
+    <select id="queryScenicById" resultMap="ScenicInfoWithType">
+        SELECT s.*, t.type_name,
+               (
+                   SELECT GROUP_CONCAT(CONCAT(r.route_name, '：', r.route_desc) SEPARATOR ' | ')
+                   FROM route_scenic_rel rel
+                   JOIN route_recommend r ON rel.route_id = r.route_id
+                   WHERE rel.scenic_id = s.scenic_id
+                     AND r.status = 1
+               ) AS recommend_route_desc,
+               (
+                   SELECT r.start_point
+                   FROM route_scenic_rel rel
+                   JOIN route_recommend r ON rel.route_id = r.route_id
+                   WHERE rel.scenic_id = s.scenic_id
+                     AND r.status = 1
+                   ORDER BY r.route_type ASC, rel.scenic_order ASC, r.route_id ASC
+                   LIMIT 1
+               ) AS recommend_start_point,
+               (
+                   SELECT r.end_point
+                   FROM route_scenic_rel rel
+                   JOIN route_recommend r ON rel.route_id = r.route_id
+                   WHERE rel.scenic_id = s.scenic_id
+                     AND r.status = 1
+                   ORDER BY r.route_type ASC, rel.scenic_order ASC, r.route_id ASC
+                   LIMIT 1
+               ) AS recommend_end_point
+        FROM scenic_info s
+        LEFT JOIN scenic_type t ON s.type_id = t.type_id
+        WHERE s.scenic_id = #{scenicId}
+    </select>
+
+    <insert id="insertScenic" parameterType="com.travel.entity.ScenicInfo" useGeneratedKeys="true" keyProperty="scenicId">
+        INSERT INTO scenic_info (scenic_name, type_id, address, opening_hours, ticket_price, scenic_desc, audio_url, scenic_img, nav_url, status)
+        VALUES (#{scenicName}, #{typeId}, #{address}, #{openingHours}, #{ticketPrice}, #{scenicDesc}, #{audioUrl}, #{scenicImg}, #{navUrl}, #{status})
+    </insert>
+
+    <update id="updateScenic" parameterType="com.travel.entity.ScenicInfo">
+        UPDATE scenic_info
+        SET scenic_name = #{scenicName},
+            type_id = #{typeId},
+            address = #{address},
+            opening_hours = #{openingHours},
+            ticket_price = #{ticketPrice},
+            scenic_desc = #{scenicDesc},
+            audio_url = #{audioUrl},
+            scenic_img = #{scenicImg},
+            nav_url = #{navUrl},
+            status = #{status}
+        WHERE scenic_id = #{scenicId}
+    </update>
+
+    <delete id="deleteScenic">
+        DELETE FROM scenic_info WHERE scenic_id = #{scenicId}
+    </delete>
+
+    <select id="getAllTypes" resultMap="ScenicTypeMap">
+        SELECT type_id, type_name, type_desc FROM scenic_type
+    </select>
+
+    <select id="sumClickCount" resultType="int">
+        SELECT SUM(click_count) FROM scenic_info
+    </select>
+
+    <select id="getTopScenic" resultMap="BaseResultMap">
+        SELECT scenic_id, scenic_name, click_count, status FROM scenic_info
+        WHERE status = 1
+        ORDER BY click_count DESC LIMIT #{limit}
+    </select>
+
+    <!-- 获取景点类型统计数据（用于统计页面） -->
+    <select id="getTypeCounts" resultType="map">
+        SELECT
+            t.type_id AS typeId,
+            t.type_name AS name,
+            COUNT(s.scenic_id) AS counts
+        FROM scenic_type t
+        LEFT JOIN scenic_info s ON t.type_id = s.type_id AND s.status = 1
+        GROUP BY t.type_id, t.type_name
+        ORDER BY counts DESC
+    </select>
+
+</mapper>

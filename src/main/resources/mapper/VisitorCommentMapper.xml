@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.travel.mapper.VisitorCommentMapper">
+
+    <!-- 查询所有评论（管理员端） -->
+    <select id="queryAllComments" resultType="com.travel.entity.VisitorComment">
+        SELECT 
+            c.comment_id as commentId,
+            c.scenic_id as scenicId,
+            c.user_id as userId,
+            c.rating,
+            c.comment_content as commentContent,
+            c.comment_time as commentTime,
+            s.scenic_name as scenicName,
+            u.username,
+            u.real_name as realName
+        FROM visitor_comment c
+        LEFT JOIN scenic_info s ON c.scenic_id = s.scenic_id
+        LEFT JOIN sys_user u ON c.user_id = u.user_id
+        ORDER BY c.comment_time DESC
+    </select>
+
+    <!-- 根据景点ID查询评论列表（游客端） -->
+    <select id="queryByScenicId" resultType="com.travel.entity.VisitorComment">
+        SELECT 
+            c.comment_id as commentId,
+            c.scenic_id as scenicId,
+            c.user_id as userId,
+            c.rating,
+            c.comment_content as commentContent,
+            c.comment_time as commentTime,
+            u.username,
+            u.real_name as realName
+        FROM visitor_comment c
+        LEFT JOIN sys_user u ON c.user_id = u.user_id
+        WHERE c.scenic_id = #{scenicId}
+        ORDER BY c.comment_time DESC
+    </select>
+
+    <!-- 根据用户ID查询评论列表 -->
+    <select id="queryByUserId" resultType="com.travel.entity.VisitorComment">
+        SELECT 
+            c.comment_id as commentId,
+            c.scenic_id as scenicId,
+            c.user_id as userId,
+            c.rating,
+            c.comment_content as commentContent,
+            c.comment_time as commentTime,
+            s.scenic_name as scenicName
+        FROM visitor_comment c
+        LEFT JOIN scenic_info s ON c.scenic_id = s.scenic_id
+        WHERE c.user_id = #{userId}
+        ORDER BY c.comment_time DESC
+    </select>
+
+    <!-- 添加评论 -->
+    <insert id="addComment" parameterType="com.travel.entity.VisitorComment" useGeneratedKeys="true" keyProperty="commentId">
+        INSERT INTO visitor_comment (scenic_id, user_id, rating, comment_content, comment_time)
+        VALUES (#{scenicId}, #{userId}, #{rating}, #{commentContent}, NOW())
+    </insert>
+
+    <!-- 删除评论（管理员） -->
+    <delete id="deleteComment">
+        DELETE FROM visitor_comment WHERE comment_id = #{commentId}
+    </delete>
+
+    <!-- 统计景点评论数 -->
+    <select id="countByScenicId" resultType="int">
+        SELECT COUNT(*) FROM visitor_comment WHERE scenic_id = #{scenicId}
+    </select>
+
+    <!-- 统计景点平均评分 -->
+    <select id="avgRatingByScenicId" resultType="java.lang.Double">
+        SELECT AVG(rating) FROM visitor_comment WHERE scenic_id = #{scenicId}
+    </select>
+
+    <!-- 分页查询评论（管理员端） -->
+    <select id="queryCommentsPage" resultType="com.travel.entity.VisitorComment">
+        SELECT 
+            c.comment_id as commentId,
+            c.scenic_id as scenicId,
+            c.user_id as userId,
+            c.rating,
+            c.comment_content as commentContent,
+            c.comment_time as commentTime,
+            s.scenic_name as scenicName,
+            u.username,
+            u.real_name as realName
+        FROM visitor_comment c
+        LEFT JOIN scenic_info s ON c.scenic_id = s.scenic_id
+        LEFT JOIN sys_user u ON c.user_id = u.user_id
+        ORDER BY c.comment_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 统计评论总数（管理员端） -->
+    <select id="countAllComments" resultType="int">
+        SELECT COUNT(*) FROM visitor_comment
+    </select>
+
+    <select id="countTodayComments" resultType="int">
+        SELECT COUNT(*) FROM visitor_comment
+        WHERE DATE(comment_time) = CURRENT_DATE()
+    </select>
+
+</mapper>

@@ -1,0 +1,5 @@
+0:0:0:0:0:0:0:1 - - [08/Apr/2026:10:00:10 +0800] "GET /travel HTTP/1.1" 302 - http-bio-8080-exec-1 0
+0:0:0:0:0:0:0:1 - - [08/Apr/2026:10:00:10 +0800] "GET /travel/ HTTP/1.1" 302 - http-bio-8080-exec-3 30
+0:0:0:0:0:0:0:1 - - [08/Apr/2026:10:00:10 +0800] "GET /travel/login HTTP/1.1" 200 3267 http-bio-8080-exec-4 87
+0:0:0:0:0:0:0:1 - - [08/Apr/2026:10:00:10 +0800] "GET /travel/webfonts/fa-solid-900.woff2 HTTP/1.1" 404 949 http-bio-8080-exec-5 4
+0:0:0:0:0:0:0:1 - - [08/Apr/2026:10:00:10 +0800] "GET /travel/webfonts/fa-solid-900.ttf HTTP/1.1" 404 949 http-bio-8080-exec-6 1

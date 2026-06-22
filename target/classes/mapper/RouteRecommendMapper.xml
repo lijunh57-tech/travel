@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.travel.mapper.RouteRecommendMapper">
+
+    <resultMap id="BaseResultMap" type="com.travel.entity.RouteRecommend">
+        <id column="route_id" property="routeId"/>
+        <result column="route_name" property="routeName"/>
+        <result column="route_desc" property="routeDesc"/>
+        <result column="start_point" property="startPoint"/>
+        <result column="end_point" property="endPoint"/>
+        <result column="route_duration" property="routeDuration"/>
+        <result column="route_type" property="routeType"/>
+        <result column="user_id" property="userId"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="BaseColumn">
+        route_id, route_name, route_desc, start_point, end_point,
+        route_duration, route_type, user_id, status, create_time, update_time
+    </sql>
+
+    <select id="queryByPage" resultMap="BaseResultMap">
+        SELECT <include refid="BaseColumn"/>
+        FROM route_recommend
+        <where>
+            <if test="routeName != null and routeName != ''">
+                AND route_name LIKE CONCAT('%', #{routeName}, '%')
+            </if>
+            <if test="routeType != null">
+                AND route_type = #{routeType}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY route_id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countByCondition" resultType="int">
+        SELECT COUNT(*)
+        FROM route_recommend
+        <where>
+            <if test="routeName != null and routeName != ''">
+                AND route_name LIKE CONCAT('%', #{routeName}, '%')
+            </if>
+            <if test="routeType != null">
+                AND route_type = #{routeType}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="BaseColumn"/>
+        FROM route_recommend
+        WHERE route_id = #{routeId}
+    </select>
+
+    <insert id="insert" parameterType="com.travel.entity.RouteRecommend" useGeneratedKeys="true" keyProperty="routeId">
+        INSERT INTO route_recommend (
+            route_name, route_desc, start_point, end_point,
+            route_duration, route_type, user_id, status
+        ) VALUES (
+            #{routeName}, #{routeDesc}, #{startPoint}, #{endPoint},
+            #{routeDuration}, #{routeType}, #{userId}, #{status}
+        )
+    </insert>
+
+    <update id="update" parameterType="com.travel.entity.RouteRecommend">
+        UPDATE route_recommend
+        SET route_name = #{routeName},
+            route_desc = #{routeDesc},
+            start_point = #{startPoint},
+            end_point = #{endPoint},
+            route_duration = #{routeDuration},
+            route_type = #{routeType},
+            user_id = #{userId},
+            status = #{status}
+        WHERE route_id = #{routeId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM route_recommend WHERE route_id = #{routeId}
+    </delete>
+
+    <!-- 获取热门路线推荐 -->
+    <select id="getHotRoutes" resultMap="BaseResultMap">
+        SELECT <include refid="BaseColumn"/>
+        FROM route_recommend
+        WHERE route_type = 0 AND status = 1
+        ORDER BY route_id ASC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 获取所有状态正常的路线（status=1） -->
+    <select id="getAllActiveRoutes" resultMap="BaseResultMap">
+        SELECT <include refid="BaseColumn"/>
+        FROM route_recommend
+        WHERE status = 1
+        ORDER BY route_id ASC
+    </select>
+
+    <!-- 获取路线详情（含景点列表） -->
+    <select id="getRouteDetailWithScenic" resultType="map">
+        SELECT
+            r.route_id AS routeId,
+            r.route_name AS routeName,
+            r.route_desc AS routeDesc,
+            r.start_point AS startPoint,
+            r.end_point AS endPoint,
+            r.route_duration AS routeDuration,
+            r.route_type AS routeType
+        FROM route_recommend r
+        WHERE r.route_id = #{routeId}
+    </select>
+
+    <!-- 根据路线ID查询景点列表（按顺序） -->
+    <select id="getScenicsByRouteId" resultType="map">
+        SELECT
+            s.scenic_id AS scenicId,
+            s.scenic_name AS scenicName,
+            s.address AS address,
+            s.opening_hours AS openingHours,
+            s.ticket_price AS ticketPrice,
+            s.scenic_desc AS scenicDesc,
+            s.scenic_img AS scenicImg,
+            rs.scenic_order AS scenicOrder
+        FROM route_scenic_rel rs
+        INNER JOIN scenic_info s ON rs.scenic_id = s.scenic_id
+        WHERE rs.route_id = #{routeId}
+        ORDER BY rs.scenic_order ASC
+    </select>
+</mapper>
